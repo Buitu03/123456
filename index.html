@@ -1,0 +1,353 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Someone Special</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:"Mali",cursive;
+height:100vh;
+overflow:hidden;
+background: radial-gradient(circle at top,#3a1c71,#000);
+color:white;
+}
+
+/* sao nền */
+
+body::before{
+content:"";
+position:fixed;
+width:100%;
+height:100%;
+background-image:
+radial-gradient(white 1px,transparent 1px),
+radial-gradient(white 1px,transparent 1px);
+background-size:60px 60px;
+opacity:0.3;
+pointer-events:none;
+}
+
+/* khung lời mở đầu */
+
+.center-message{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+padding:40px;
+border-radius:25px;
+text-align:center;
+max-width:90%;
+border:1px solid rgba(255,255,255,0.2);
+box-shadow:0 0 30px rgba(255,100,200,0.3);
+}
+
+.center-message strong{
+font-size:2rem;
+display:block;
+margin-bottom:15px;
+color:#ff6ad5;
+}
+
+/* popup */
+
+.popup{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+border-radius:10px;
+padding:20px 20px 40px;
+width:320px;
+text-align:center;
+display:none;
+box-shadow:0 20px 60px rgba(0,0,0,0.6);
+z-index:100;
+}
+
+.popup img{
+width:100%;
+border-radius:5px;
+}
+
+.popup p{
+color:#333;
+margin-top:10px;
+}
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+display:none;
+z-index:90;
+}
+
+/* thư rơi */
+
+.falling-letter{
+position:absolute;
+top:-100px;
+width:50px;
+cursor:pointer;
+animation:fall linear 8s;
+}
+
+@keyframes fall{
+
+0%{transform:translateY(0)}
+
+100%{transform:translateY(110vh)}
+
+}
+
+/* hiệu ứng tim */
+
+.heart{
+position:absolute;
+pointer-events:none;
+animation:explode 2s forwards;
+}
+
+@keyframes explode{
+
+0%{
+opacity:1;
+transform:translate(-50%,-50%);
+}
+
+100%{
+opacity:0;
+transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.5);
+}
+
+}
+
+.center-gif{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+width:150px;
+pointer-events:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="center-message">
+
+<strong>For Someone Special</strong>
+
+<span id="centerText">
+
+Hôm nay là 8/3, có vài điều anh không giỏi nói trực tiếp... <br>
+nên anh để chúng trong những lá thư rơi xuống này💗💗💗. <br>
+Bắt lấy và mở ra nhaaa 💗💗💗💗✨
+
+</span>
+
+</div>
+
+
+<img src="./assets/mewmew.gif" class="center-gif">
+
+
+<div class="popup" id="popup">
+
+<img id="popupImage">
+
+<p id="popupMessage"></p>
+
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+
+<audio id="player" src="./assets/a.mp3"></audio>
+
+
+<script>
+
+
+const messages=[
+
+{img:"./assets/b1.jpg",text:"Nhân ngày 8/3 anh chúc luôn vui vẻ, xinh đẹpppp 💗"},
+
+{img:"./assets/b2.jpg",text:"Mỗi khoảnh khắc bên em đều là kỷ niệm đẹp với anh 💗"},
+
+{img:"./assets/b3.jpg",text:"Chỉ mong em luôn vui vẻ và bình yên mỗi ngày 💗"},
+
+{img:"./assets/b4.jpg",text:"Anh hy vọng mình sẽ còn cùng nhau đi qua thật nhiều ngày như thế này 💗"},
+
+{img:"./assets/b5.jpg",text:"Cảm ơn em vì đã xuất hiện trong cuộc sống của anh 💗"},
+
+{img:"./assets/b6.jpg",text:"Mong rằng mỗi ngày của em đều có thật nhiều niềm vui 💗"},
+
+{img:"./assets/b7.jpg",text:"Nụ cười của em luôn là điều anh thích nhất 💗"},
+
+{img:"./assets/b8.jpg",text:"Chỉ cần em vui vẻ là anh cũng thấy hạnh phúc rồi 💗"},
+
+{img:"./assets/b9.jpg",text:"Em luôn đặc biệt theo cách rất riêng 💗"},
+
+{img:"./assets/b11.jpg",text:"Hy vọng những điều tốt đẹp nhất sẽ luôn đến với em 💗"},
+
+{img:"./assets/b12.jpg",text:"Luôn mỉm cười nhaaaaaa 💗"},
+
+{img:"./assets/b10.jpg",text:"Yeuuu emmm 💗"}
+
+];
+
+
+let currentMessageIndex=0;
+
+const popup=document.getElementById("popup");
+const overlay=document.getElementById("overlay");
+const popupImage=document.getElementById("popupImage");
+const popupMessage=document.getElementById("popupMessage");
+
+
+const letterImages=[
+
+"./assets/letters.png",
+"./assets/q3.png",
+"./assets/h1.png",
+"./assets/h3.png",
+"./assets/t2.png",
+"./assets/t5.png"
+
+];
+
+
+function createHeartExplosion(x,y){
+
+for(let i=0;i<12;i++){
+
+const heart=document.createElement("div");
+
+heart.className="heart";
+heart.textContent="💗";
+
+const angle=(Math.PI*2/12)*i;
+const distance=Math.random()*80+40;
+
+heart.style.left=x+"px";
+heart.style.top=y+"px";
+
+heart.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+heart.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+
+heart.style.fontSize=(Math.random()*10+20)+"px";
+
+document.body.appendChild(heart);
+
+setTimeout(()=>heart.remove(),2000);
+
+}
+
+}
+
+
+function createFallingLetter(){
+
+const letter=document.createElement("img");
+
+letter.src=letterImages[Math.floor(Math.random()*letterImages.length)];
+
+letter.className="falling-letter";
+
+letter.style.left=Math.random()*(window.innerWidth-50)+"px";
+
+
+letter.addEventListener("click",function(e){
+
+createHeartExplosion(e.clientX,e.clientY);
+
+letter.remove();
+
+showPopup();
+
+});
+
+
+document.body.appendChild(letter);
+
+
+setTimeout(()=>{
+
+letter.remove();
+
+},8000);
+
+}
+
+
+
+function showPopup(){
+
+const message=messages[currentMessageIndex];
+
+popupImage.src=message.img;
+popupMessage.textContent=message.text;
+
+popup.style.display="block";
+overlay.style.display="block";
+
+currentMessageIndex=(currentMessageIndex+1)%messages.length;
+
+}
+
+
+
+overlay.addEventListener("click",function(){
+
+popup.style.display="none";
+overlay.style.display="none";
+
+});
+
+
+document.body.addEventListener("click",function(){
+
+const player=document.getElementById("player");
+
+if(player.paused){
+
+player.play();
+
+}
+
+});
+
+
+setInterval(createFallingLetter,1200);
+
+
+</script>
+
+</body>
+
+</html>
+```
